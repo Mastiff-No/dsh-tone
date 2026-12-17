@@ -370,6 +370,12 @@ try {
     ok('最后一个是 dsh-tone:tail', last && last.name === 'dsh-tone:tail', last && last.name)
     ok('tail 含档位数字', !!last && last.text.indexOf('/10') > 0)
     ok('tail 明确压过斗图', !!last && last.text.indexOf('斗图') > 0)
+    // DSH 0.3.0-rc.4 的 system/message 快照会拒绝 undefined 字段：
+    // order 缺失时整轮请求报 "carries non-JSON-serializable data"。
+    ok('tail 带有限 order', !!last && Number.isFinite(last.order), last && String(last.order))
+    ok('tail 的 order 排在 99999 的压尾之后', !!last && last.order > 99999, last && String(last.order))
+    ok('tail 关了插值', !!last && last.interpolate === false, last && String(last.interpolate))
+    ok('tail 每个字段都可 JSON 序列化', !!last && Object.keys(last).every((k) => last[k] !== undefined), last && JSON.stringify(last))
     // 停用时不该塞
     await callRoute(routes['/dsh-tone/set'], 'POST', { enabled: false })
     const off = await asmHook({}, {}, () => Promise.resolve({ sections: [] }))

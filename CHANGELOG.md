@@ -1,5 +1,21 @@
 # 更新记录
 
+## 0.5.4
+
+修复 DSH 0.3.0-rc.4 下的整轮崩溃。
+
+### 原因
+
+0.3.0 起，`assemble()` 会把每个 section 的 `order` 原样写进 `system/message` 的
+`source.sections`，再做严格的 JSON 快照校验。`dsh-tone` 在 `system-prompt/assemble`
+里追加的 `dsh-tone:tail` 只有 `name` 和 `text`，`order` 是 `undefined`，于是宿主报
+`session event "system/message" carries non-JSON-serializable data`，每轮请求都发不出去。
+
+### 改了什么
+
+给 `dsh-tone:tail` 补上 `order: 1e9`（排在所有 section 之后）和 `interpolate: false`。
+smoke 测试新增 4 条断言：`order` 有限且够大、`interpolate` 为 false、字段没有 undefined。
+
 ## 0.5.3
 
 三套口吻的十四段文案全部重写。这次动的不是形容词，是判据。
